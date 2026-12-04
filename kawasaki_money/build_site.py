@@ -72,6 +72,12 @@ rec = sorted([i for i in current if i['flow'] == 'receive'], key=lambda i: i['de
 pay = sorted([i for i in current if i['flow'] == 'pay'], key=lambda i: i['deadline'] or '9999')
 notes = '\n'.join(f'      <li>{html.escape(n)}</li>' for n in d.get('notes', []))
 collected = d.get('collected_at', '')
+_seen = set(); _src_names = []
+for _s in d.get('sources', []):
+    _n = _s.get('name', '')
+    if _n and _n not in _seen:
+        _seen.add(_n); _src_names.append(_n)
+sources_line = '、'.join(html.escape(n) for n in _src_names) or 'かわさき市政だより'
 
 index = f"""<!DOCTYPE html>
 <html lang="ja">
@@ -119,7 +125,7 @@ index = f"""<!DOCTYPE html>
   </section>
 </main>
 <footer>
-  情報源：川崎市「かわさき市政だより」2026年11月号（全市版・全区版）、各区のお知らせ（2026年11月）／収集日：{collected}<br>
+  情報源：{sources_line}／収集日：{collected}<br>
   制度の詳細・最新情報は、各項目の公式ページでご確認ください。<br>
   更新情報は <a href="https://x.com/takabouworks" target="_blank" rel="noopener">X（@TakabouWorks）</a> でもお知らせします。<br>
   <a href="../">暮らし便利帳（トップ）へ戻る</a>
