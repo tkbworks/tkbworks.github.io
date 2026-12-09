@@ -52,7 +52,14 @@
 <script>
 // 募集期間の日付が入っているカードは、開いた日（日本時間）で表示を自動で切り替える
 (function () {
-  var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  var parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+  var y = '', m = '', d = '';
+  parts.forEach(function (p) {
+    if (p.type === 'year') y = p.value;
+    if (p.type === 'month') m = p.value;
+    if (p.type === 'day') d = p.value;
+  });
+  var today = y + '-' + m + '-' + d;
   document.querySelectorAll('article[data-start], article[data-end]').forEach(function (card) {
     var badge = card.querySelector('.badge');
     if (!badge) return;
@@ -72,6 +79,22 @@
       }
     }
   });
+  // トップの県カードの受付中一覧も、カードと同じ日付判定で切り替える
+  if (window.HOUSING_PREF_ITEMS) {
+    var isOpen = function (it) {
+      if (it.end && today > it.end) return false;
+      if (it.start && today >= it.start && it.status !== 'closed') return true;
+      if (it.start && today < it.start) return false;
+      return it.status === 'open';
+    };
+    document.querySelectorAll('.prefcard[data-pref]').forEach(function (card) {
+      var line = card.querySelector('.prefline');
+      if (!line) return;
+      var sub = window.HOUSING_PREF_ITEMS.filter(function (it) { return it.pref === card.getAttribute('data-pref'); });
+      var opens = sub.filter(isOpen).map(function (it) { return it.name; });
+      line.textContent = '全' + sub.length + '件' + (opens.length ? '／受付中：' + opens.join('、') : '');
+    });
+  }
 })();
 </script>
 </body>
